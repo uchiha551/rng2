@@ -1,0 +1,250 @@
+RNG
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Büyük RNG İddiası - ŞAMPİYONLAR KÜRSÜSÜ</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0f0e17;
+            color: #fffffe;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .wrapper {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding: 20px;
+        }
+        .container {
+            background-color: #16161a;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+            min-width: 400px;
+            border: 2px solid #72757e;
+        }
+        .leaderboard {
+            background-color: #16161a;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+            min-width: 300px;
+            border: 2px solid #ff8906;
+            text-align: left;
+        }
+        h1 { margin-bottom: 10px; color: #ff8906; }
+        h2 { color: #ff8906; margin-top: 0; text-align: center; border-bottom: 2px solid #ff8906; padding-bottom: 10px;}
+        p { color: #94a1b2; margin-bottom: 20px; }
+        
+        input {
+            background: #242629;
+            border: 1px solid #72757e;
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 20px;
+            width: 80%;
+        }
+        
+        #sayi-alani {
+            font-size: 80px;
+            font-weight: bold;
+            margin: 15px 0;
+            transition: all 0.3s ease;
+        }
+        
+        #nadirlik {
+            font-size: 22px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+            letter-spacing: 2px;
+        }
+        
+        button {
+            background-color: #ff8906;
+            color: #fffffe;
+            border: none;
+            padding: 15px 40px;
+            font-size: 22px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 85%;
+        }
+        button:hover { background-color: #f25f4c; }
+        button:active { transform: scale(0.98); }
+
+        .skor-alani {
+            margin-top: 30px;
+            max-height: 180px;
+            overflow-y: auto;
+            border-top: 1px solid #72757e;
+            padding-top: 15px;
+        }
+        .skor-baslik {
+            font-weight: bold;
+            color: #94a1b2;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .skor-satir {
+            padding: 5px 10px;
+            border-bottom: 1px solid #242629;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .rekor-yazi {
+            font-size: 16px;
+            margin: 12px 0;
+            color: #fffffe;
+        }
+
+        /* Renkler */
+        .common { color: #a7a9be !important; }
+        .rare { color: #3da9fc !important; text-shadow: 0 0 10px #3da9fc; }
+        .epic { color: #d236f4 !important; text-shadow: 0 0 15px #d236f4; }
+        .legendary { color: #ff8906 !important; text-shadow: 0 0 25px #ff8906; }
+        .mythic { color: #ff0055 !important; text-shadow: 0 0 30px #ff0055; font-size: 95px !important; }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <div class="container">
+            <h1>Büyük RNG İddiası</h1>
+            <p>Efsanevi (%2) veya MİTİK (%0.1) çıkaran rekorlar kırar!</p>
+            
+            <input type="text" id="oyuncu-adi" placeholder="Adını Yaz" value="RNG Manyağı">
+            
+            <div id="sayi-alani">0</div>
+            <div id="nadirlik">REKORLARI ALTÜST ETMEYE HAZIR MISIN?</div>
+            
+            <button onclick="sansDene()">ŞANSINI DENE!</button>
+
+            <div class="skor-alani">
+                <div class="skor-baslik"> Son Çıkan Sayılar</div>
+                <div id="skor-listesi"></div>
+            </div>
+        </div>
+
+        <div class="leaderboard">
+            <h2> ŞAMPİYONLAR</h2>
+            <div class="rekor-yazi">🥇 <b>En Yüksek Sayı:</b> <br><span id="rekor-sayi" class="legendary">-</span></div>
+            <div class="rekor-yazi">⚡ <b>Toplam Efsanevi Bulanlar:</b> <div id="rekor-legendary-list">Henüz yok</div></div>
+            <div class="rekor-yazi"> <b>MİTİK Bulan Krallar:</b> <div id="rekor-mythic-list" class="mythic" style="font-size:20px !important;">Henüz yok</div></div>
+            <button onclick="rekorlariSifirla()" style="background-color:#f25f4c; font-size:12px; padding:5px; margin-top:20px; width:100%">Skorları Sıfırla</button>
+        </div>
+    </div>
+
+    <script>
+    // Sayfa açıldığında eski rekorları hafızadan yükle
+    window.onload = function() {
+        rekorlariGoster();
+    };
+
+    function sansDene() {
+        let isimInput = document.getElementById("oyuncu-adi");
+        let isim = isimInput.value.trim() === "" ? "İsimsiz" : isimInput.value;
+        
+        let sayi = Math.floor(Math.random() * 1000) + 1;
+        
+        let sayiAlani = document.getElementById("sayi-alani");
+        let nadirlikEtiketi = document.getElementById("nadirlik");
+        let skorListesi = document.getElementById("skor-listesi");
+        
+        sayiAlani.className = "";
+        sayiAlani.innerHTML = sayi;
+        
+        let nadirlikMetni = "";
+        let sinifAdi = "";
+        
+        // Hafızadaki verileri çek
+        let enYuksekSayi = localStorage.getItem("enYuksekSayi") ? parseInt(localStorage.getItem("enYuksekSayi")) : 0;
+        let enYuksekIsim = localStorage.getItem("enYuksekIsim") || "-";
+        let efsaneviSayilari = JSON.parse(localStorage.getItem("efsaneviSayilari")) || {};
+        let mitikSayilari = JSON.parse(localStorage.getItem("mitikSayilari")) || {};
+
+        // En yüksek sayı rekoru kontrolü
+        if (sayi > enYuksekSayi) {
+            localStorage.setItem("enYuksekSayi", sayi);
+            localStorage.setItem("enYuksekIsim", isim);
+        }
+
+        // Nadirlik ve Özel Skor Takibi
+        if (sayi === 1000) {
+            nadirlikMetni = " !!! MİTİK (MYTHIC) !!! ";
+            sinifAdi = "mythic";
+            mitikSayilari[isim] = (mitikSayilari[isim] || 0) + 1;
+            localStorage.setItem("mitikSayilari", JSON.stringify(mitikSayilari));
+            setTimeout(() => { alert(" İNANILMAZ! " + isim + " MİTİK ÇIKARDI! "); }, 100);
+        }
+        else if (sayi >= 981 && sayi <= 999) {
+            nadirlikMetni = "⚡ EFSANEVİ (LEGENDARY) ⚡";
+            sinifAdi = "legendary";
+            efsaneviSayilari[isim] = (efsaneviSayilari[isim] || 0) + 1;
+            localStorage.setItem("efsaneviSayilari", JSON.stringify(efsaneviSayilari));
+            setTimeout(() => { alert(" TEBRİKLER! " + isim + " EFSANEVİ ÇIKARDI! "); }, 100);
+        }
+        else if (sayi > 900 && sayi <= 980) { nadirlikMetni = " Destansı (Epic) "; sinifAdi = "epic"; } 
+        else if (sayi > 700 && sayi <= 900) { nadirlikMetni = " Nadir (Rare) "; sinifAdi = "rare"; } 
+        else { nadirlikMetni = "Sıradan (Common)"; sinifAdi = "common"; }
+        
+        nadirlikEtiketi.innerHTML = nadirlikMetni;
+        nadirlikEtiketi.className = sinifAdi;
+        sayiAlani.classList.add(sinifAdi);
+        
+        // Listeyi güncelle ve göster
+        rekorlariGoster();
+
+        // Anlık geçmişe ekle
+        let yeniSatir = document.createElement("div");
+        yeniSatir.className = "skor-satir " + sinifAdi;
+        yeniSatir.innerHTML = `<span> ${isim}</span> <span><b>${sayi}</b></span>`;
+        skorListesi.insertBefore(yeniSatir, skorListesi.firstChild);
+    }
+
+    function rekorlariGoster() {
+        let enYuksekSayi = localStorage.getItem("enYuksekSayi") || "-";
+        let enYuksekIsim = localStorage.getItem("enYuksekIsim") || "";
+        document.getElementById("rekor-sayi").innerHTML = enYuksekIsim !== "" ? `${enYuksekSayi} (${enYuksekIsim})` : "-";
+
+        // Efsanevi listesi bas
+        let efsaneviSayilari = JSON.parse(localStorage.getItem("efsaneviSayilari")) || {};
+        let legHtml = "";
+        for (let kisi in efsaneviSayilari) {
+            legHtml += `<div> ${kisi}: <b>${efsaneviSayilari[kisi]} Tane</b></div>`;
+        }
+        document.getElementById("rekor-legendary-list").innerHTML = legHtml === "" ? "Henüz yok" : legHtml;
+
+        // Mitik listesi bas
+        let mitikSayilari = JSON.parse(localStorage.getItem("mitikSayilari")) || {};
+        let mythHtml = "";
+        for (let kisi in mitikSayilari) {
+            mythHtml += `<div> ${kisi}: <b>${mitikSayilari[kisi]} Tane!</b></div>`;
+        }
+        document.getElementById("rekor-mythic-list").innerHTML = mythHtml === "" ? "Henüz yok" : mythHtml;
+    }
+
+    function rekorlariSifirla() {
+        if(confirm("Tüm rekorları sıfırlamak istediğine emin misin?")) {
+            localStorage.clear();
+            rekorlariGoster();
+            document.getElementById("skor-listesi").innerHTML = "";
+        }
+    }
+    </script>
+
+</body>
+</html>
+
+
